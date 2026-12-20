@@ -2,6 +2,7 @@ package com.exam.service.impl;
 
 import com.exam.service.ProfilePictureStorageService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
+@ConditionalOnProperty(name = "exam.profile-picture.storage", havingValue = "local", matchIfMissing = true)
 public class ProfilePictureStorageServiceImpl implements ProfilePictureStorageService {
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
     private static final Map<String, String> IMAGE_EXTENSIONS = Map.of(
