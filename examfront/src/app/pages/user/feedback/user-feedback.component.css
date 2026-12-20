@@ -1,0 +1,98 @@
+.feedback-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.feedback-header {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #a64c35;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.feedback-header h1,
+.submitted-feedback h2 {
+  margin: 0 0 8px;
+  color: #203436;
+}
+
+.feedback-header p:last-child {
+  color: #506363;
+}
+
+.feedback-form-card form {
+  display: grid;
+  gap: 16px;
+}
+
+.feedback-form-card label {
+  display: grid;
+  gap: 6px;
+  color: #424242;
+  font-weight: 500;
+}
+
+.feedback-form-card select,
+.feedback-form-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9e9e9e;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.feedback-form-card textarea {
+  resize: vertical;
+}
+
+.character-count {
+  margin: -12px 0 0;
+  color: #607171;
+  font-size: 12px;
+  text-align: right;
+}
+
+.submitted-feedback {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.feedback-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.feedback-entry-header .status {
+  margin-left: auto;
+  color: #8a4b00;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.feedback-entry-header .status.reviewed {
+  color: #286343;
+}
+
+.feedback-message {
+  margin: 14px 0;
+  white-space: pre-wrap;
+}
+
+.feedback-entry time {
+  color: #607171;
+  font-size: 12px;
+}
+
+.error-message {
+  color: #b3261e;
+}

@@ -1,0 +1,105 @@
+.admin-feedback {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.feedback-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.feedback-header h1 {
+  margin: 0 0 8px;
+  color: #203436;
+}
+
+.feedback-header p:last-child {
+  margin: 0;
+  color: #506363;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #a64c35;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.filter-label {
+  display: grid;
+  gap: 6px;
+  color: #424242;
+  font-size: 14px;
+}
+
+.filter-label select {
+  min-width: 180px;
+  padding: 8px;
+  border: 1px solid #9e9e9e;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.feedback-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  text-transform: capitalize;
+}
+
+.feedback-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-card-header p {
+  margin: 0;
+  color: #607171;
+}
+
+.status {
+  color: #8a4b00;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status.reviewed {
+  color: #286343;
+}
+
+.feedback-message {
+  margin: 18px 0;
+  white-space: pre-wrap;
+}
+
+.submitter-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.submitter-details dt {
+  color: #607171;
+  font-size: 12px;
+}
+
+.submitter-details dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.error-message {
+  color: #b3261e;
+}
+
+@media (max-width: 600px) {
+  .admin-feedback {
+    padding: 16px;
+  }
+}

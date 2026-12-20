@@ -1,0 +1,256 @@
+<div class="bootstrap-wrapper" *ngIf="!isSubmit">
+    <div class="container-fluid quiz-layout">
+        <div class="row">
+            <div class="col-md-2">
+                <mat-card class="quiz-side-card">
+                    <mat-card-content>
+                        <h2><b>Instructions</b></h2>
+                        <ul>
+                            <li>Your answers are saved automatically. If you have to leave, resume this test before the timer expires.</li>
+                            <li>Do not switch the tabs.</li>
+                            <li>Do not minimize the windows.</li>
+                        </ul>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            <div class="col-md-7">
+                <ng-container *ngIf="currentQuestion as question; else loadingQuiz">
+                    <header class="quiz-heading">
+                        <p>ON GOING QUIZ</p>
+                        <h1>{{quiz?.title}}</h1>
+                    </header>
+
+                    <mat-card class="question-card">
+                        <mat-card-content>
+                            <div class="question-count">Question {{currentQuestionIndex + 1}} of {{questions.length}}</div>
+                            <div class="question-prompt" [innerHTML]="question.content"></div>
+                            <img *ngIf="question.image" class="question-image" [src]="question.image" alt="Question illustration" />
+
+                            <div class="answer-options" role="group" [attr.aria-label]="'Options for question ' + (currentQuestionIndex + 1)">
+                                <button
+                                    *ngFor="let option of currentQuestionOptions; trackBy: trackByOptionIndex"
+                                    type="button"
+                                    class="answer-option"
+                                    [class.selected]="question.givenAnswer === option.value"
+                                    [attr.aria-pressed]="question.givenAnswer === option.value"
+                                    [attr.aria-label]="option.label + '. ' + option.value"
+                                    (click)="selectAnswer(question, option.value)">
+                                    <span class="option-letter">{{option.label}}</span>
+                                    <span class="option-text">{{option.value}}</span>
+                                    <span class="option-indicator" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </mat-card-content>
+                    </mat-card>
+
+                    <nav class="question-navigation" aria-label="Question navigation">
+                        <button
+                            type="button"
+                            class="navigation-button previous-button"
+                            [disabled]="currentQuestionIndex === 0 || isSavingAnswers"
+                            (click)="previousQuestion()">
+                            <span aria-hidden="true">&larr;</span> Previous
+                        </button>
+                        <span class="question-navigation-count">{{currentQuestionIndex + 1}} / {{questions.length}}</span>
+                        <button
+                            *ngIf="!isLastQuestion"
+                            type="button"
+                            class="navigation-button next-button"
+                            [disabled]="isSavingAnswers || timer <= 0"
+                            (click)="saveAndNext()">
+                            Save &amp; Next <span aria-hidden="true">&rarr;</span>
+                        </button>
+                        <button
+                            *ngIf="isLastQuestion"
+                            type="button"
+                            class="navigation-button next-button"
+                            [disabled]="isSavingAnswers || timer <= 0"
+                            (click)="saveAndSubmit()">
+                            Save &amp; Submit <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </nav>
+                </ng-container>
+                <ng-template #loadingQuiz>
+                    <p class="quiz-loading" role="status">Loading your test...</p>
+                </ng-template>
+            </div>
+            <div class="col-md-3">
+                <mat-card class="quiz-side-card">
+                    <mat-card-header>
+                        <mat-card-title>Time remaining</mat-card-title>
+                        <mat-card-subtitle>
+                            Quiz submits automatically at <b>00:00</b>
+                        </mat-card-subtitle>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="quiz-time-row">
+                            <h2 class="quiz-timer" [class.low-time]="isTimeRunningLow">{{getFormatedTime()}}</h2>
+                            <strong [class.low-time]="isTimeRunningLow">{{timeRemainingPercentage | number:'1.0-0'}}%</strong>
+                        </div>
+                        <div
+                            class="time-progress"
+                            [class.low-time]="isTimeRunningLow"
+                            role="progressbar"
+                            aria-label="Time remaining"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            [attr.aria-valuenow]="timeRemainingPercentage">
+                            <div class="time-progress-fill" [style.width.%]="timeRemainingPercentage"></div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <section class="question-palette" *ngIf="questions?.length" aria-label="Question navigator">
+                    <div class="palette-question-meta">
+                        <strong>Q{{currentQuestionIndex + 1}} / {{questions.length}}</strong>
+                        <span class="palette-chip">MCQ</span>
+                        <span class="palette-chip score-chip"
+                              [attr.aria-label]="'+' + (pointsPerQuestion | number:'1.2-2') + ' marks, no negative marking'">
+                            +{{pointsPerQuestion | number:'1.2-2'}} / -0.00
+                        </span>
+                        <span class="palette-chip marked-chip" *ngIf="currentQuestion?.markedForReview">Marked</span>
+                    </div>
+
+                    <div class="palette-actions">
+                        <button
+                            type="button"
+                            class="palette-action mark-action"
+                            [class.is-marked]="currentQuestion?.markedForReview"
+                            [attr.aria-pressed]="!!currentQuestion?.markedForReview"
+                            [disabled]="isSavingAnswers || timer <= 0"
+                            (click)="toggleCurrentQuestionMarked()">
+                            {{currentQuestion?.markedForReview ? 'Marked' : 'Mark'}}
+                        </button>
+                        <button
+                            type="button"
+                            class="palette-action clear-action"
+                            [disabled]="!currentQuestion?.givenAnswer || isSavingAnswers || timer <= 0"
+                            (click)="clearCurrentAnswer()">
+                            Clear answer
+                        </button>
+                    </div>
+
+                    <div class="palette-summary">
+                        <div class="palette-status-totals" aria-label="Answer totals">
+                            <span class="answered-total"><b aria-hidden="true">✓</b> {{answeredCount}}</span>
+                            <span class="marked-total"><b aria-hidden="true">●</b> {{markedCount}}</span>
+                            <span class="skipped-total"><b aria-hidden="true">×</b> {{skippedCount}}</span>
+                        </div>
+                        <strong>{{answeredCount}}/{{questions.length}} · {{answerProgressPercentage}}%</strong>
+                    </div>
+                    <div
+                        class="answer-progress"
+                        role="progressbar"
+                        aria-label="Questions answered"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="answerProgressPercentage">
+                        <div class="answer-progress-fill" [style.width.%]="answerProgressPercentage"></div>
+                    </div>
+
+                    <div #questionGrid class="question-palette-grid" role="group" aria-label="Questions">
+                        <button
+                            *ngFor="let question of questions; let i = index; trackBy: trackByQuestionIndex"
+                            type="button"
+                            class="question-number"
+                            [ngClass]="questionStatus(i)"
+                            [class.current]="i === currentQuestionIndex"
+                            [attr.data-question-index]="i"
+                            [attr.aria-current]="i === currentQuestionIndex ? 'step' : null"
+                            [attr.aria-label]="questionStatusLabel(i)"
+                            [disabled]="isSavingAnswers || timer <= 0"
+                            (click)="goToQuestion(i)">
+                            {{i + 1}}
+                        </button>
+                    </div>
+
+                    <div class="question-legend" aria-label="Question status legend">
+                        <span><i class="legend-dot status-not-visited"></i>Not Visited</span>
+                        <span><i class="legend-dot status-not-answered"></i>Not Answered</span>
+                        <span><i class="legend-dot status-answered"></i>Answered</span>
+                        <span><i class="legend-dot status-marked"></i>Marked</span>
+                        <span><i class="legend-dot status-answered-marked"></i>Answered &amp; Marked</span>
+                        <span><i class="legend-dot status-skipped"></i>Skipped</span>
+                        <span><i class="legend-dot status-current"></i>Current</span>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- show results -->
+
+<div class="bootstrap-wrapper quiz-result-print-area" *ngIf="isSubmit">
+    <div class="row mt20">
+        <div class="col-md-8 offset-md-2">
+            <section class="result-sheet">
+                <header class="result-header">
+                    <div>
+                        <p class="result-kicker">EXAM PORTAL · ASSESSMENT REPORT</p>
+                        <h1>Quiz Result</h1>
+                    </div>
+                    <div class="result-brand">EP</div>
+                </header>
+
+                <section class="result-identity">
+                    <div>
+                        <span class="result-label">Learner</span>
+                        <strong>{{fullName}}</strong>
+                    </div>
+                    <div>
+                        <span class="result-label">Email address</span>
+                        <strong>{{user?.email || 'Not available'}}</strong>
+                    </div>
+                    <div>
+                        <span class="result-label">Subject</span>
+                        <strong>{{subjectName}}</strong>
+                    </div>
+                    <div>
+                        <span class="result-label">Quiz</span>
+                        <strong>{{quiz?.title || 'Quiz'}}</strong>
+                    </div>
+                </section>
+
+                <section class="score-grid" aria-label="Quiz score summary">
+                    <article class="score-primary">
+                        <span class="result-label">Marks Got</span>
+                        <strong>{{marksGot}} <small>/ {{totalMarks || quiz?.maxMarks || '—'}}</small></strong>
+                    </article>
+                    <article>
+                        <span class="result-label">Correct Answers</span>
+                        <strong>{{correctAnswers}}</strong>
+                    </article>
+                    <article>
+                        <span class="result-label">Questions Attempted</span>
+                        <strong>{{attempted}}</strong>
+                    </article>
+                    <article>
+                        <span class="result-label">Unattempted Questions</span>
+                        <strong>{{unattempted}}</strong>
+                    </article>
+                    <article>
+                        <span class="result-label">Wrong Answers</span>
+                        <strong>{{wrongAnswers}}</strong>
+                    </article>
+                    <article>
+                        <span class="result-label">Percentage</span>
+                        <strong>{{percentage | number:'1.0-2'}}%</strong>
+                    </article>
+                </section>
+
+                <footer class="result-footer">
+                    <span>Keep practising. Every attempt builds understanding.</span>
+                    <span>Attempt reference: {{attemptId || '—'}}</span>
+                </footer>
+            </section>
+
+            <div class="result-actions no-print">
+                <button (click)="printPage()" mat-raised-button color="primary">
+                    <mat-icon>picture_as_pdf</mat-icon> Print / Save as PDF
+                </button>
+                <button [routerLink]="'/user-dashboard/0'" mat-stroked-button color="primary">Back to quizzes</button>
+            </div>
+        </div>
+    </div>
+</div>

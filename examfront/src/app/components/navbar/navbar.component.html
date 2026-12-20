@@ -1,0 +1,36 @@
+<mat-toolbar *ngIf="!isTakingTest" color="accent" [class.admin-toolbar]="isLoggedIn && isAdmin">
+    <a routerLink="/" class="brand-link" aria-label="Examportal home">
+      <mat-icon>menu_book</mat-icon>
+      <span>Examportal</span>
+    </a>
+    <span class="example-spacer"></span>
+
+    <nav *ngIf="isLoggedIn && isNormalUser && user" class="learner-nav" aria-label="Learner navigation">
+      <a mat-button routerLink="/user-dashboard/user-profile" routerLinkActive="active-nav">Profile</a>
+      <a mat-button routerLink="/user-dashboard/attempts" routerLinkActive="active-nav">Quiz History</a>
+      <a mat-button routerLink="/user-dashboard/feedback" routerLinkActive="active-nav">Feedback</a>
+      <a mat-button [routerLink]="['/user-dashboard/change-password', user.userName]"
+         routerLinkActive="active-nav">Settings</a>
+      <a mat-button routerLink="/user-dashboard/0" routerLinkActive="active-nav">All Quizzes</a>
+    </nav>
+
+    <nav *ngIf="isLoggedIn && isAdmin" class="admin-nav" aria-label="Administrator navigation">
+      <a mat-button routerLink="/admin" routerLinkActive="active-nav"
+         [routerLinkActiveOptions]="{exact: true}">Home</a>
+      <a mat-button routerLink="/admin/categories" routerLinkActive="active-nav">Categories</a>
+      <a mat-button routerLink="/admin/add-category" routerLinkActive="active-nav">Add Category</a>
+      <a mat-button routerLink="/admin/quizzes" routerLinkActive="active-nav">Quizzes</a>
+      <a mat-button routerLink="/admin/add-quiz" routerLinkActive="active-nav">Add Quiz</a>
+      <a mat-button routerLink="/admin/attempts" routerLinkActive="active-nav">All user test results</a>
+      <a mat-button routerLink="/admin/feedback" routerLinkActive="active-nav">User feedback</a>
+      <a mat-button routerLink="/admin/profile" routerLinkActive="active-nav">Profile</a>
+      <a mat-button routerLink="/admin/change-password" routerLinkActive="active-nav">Settings</a>
+    </nav>
+
+    <div class="auth-actions">
+      <a *ngIf="!isLoggedIn" mat-button routerLink="/login">Login</a>
+      <a *ngIf="!isLoggedIn" mat-button routerLink="/signup">Register</a>
+      <span *ngIf="isLoggedIn && user" class="user-name">{{user.userName}}</span>
+      <button *ngIf="isLoggedIn" type="button" mat-button (click)="logout()">Logout</button>
+    </div>
+</mat-toolbar>

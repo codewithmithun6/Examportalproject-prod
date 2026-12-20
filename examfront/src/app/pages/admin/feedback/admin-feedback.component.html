@@ -1,0 +1,51 @@
+<main class="admin-feedback">
+  <header class="feedback-header">
+    <div>
+      <p class="eyebrow">User experience</p>
+      <h1>User feedback</h1>
+      <p>Review feedback and the account details of each submitter.</p>
+    </div>
+    <label class="filter-label">
+      Status
+      <select [(ngModel)]="statusFilter" aria-label="Filter feedback by status">
+        <option value="ALL">All feedback</option>
+        <option value="NEW">New</option>
+        <option value="REVIEWED">Reviewed</option>
+      </select>
+    </label>
+  </header>
+
+  <p *ngIf="loading">Loading feedback...</p>
+  <p class="error-message" *ngIf="loadError">Unable to load feedback. Please refresh and try again.</p>
+  <p *ngIf="!loading && !loadError && filteredFeedback.length === 0">No feedback matches this filter.</p>
+
+  <mat-card class="feedback-card" *ngFor="let item of filteredFeedback">
+    <mat-card-content>
+      <header class="feedback-card-header">
+        <div>
+          <h2>{{categoryLabel(item.category)}}</h2>
+          <p>{{item.rating}} / 5 rating</p>
+        </div>
+        <span class="status" [class.reviewed]="item.status === 'REVIEWED'">
+          {{item.status === 'REVIEWED' ? 'Reviewed' : 'New'}}
+        </span>
+      </header>
+
+      <p class="feedback-message">{{item.message}}</p>
+
+      <dl class="submitter-details">
+        <div><dt>Name</dt><dd>{{item.fullName || item.userName}}</dd></div>
+        <div><dt>Username</dt><dd>{{item.userName}}</dd></div>
+        <div><dt>Email</dt><dd><a [href]="'mailto:' + item.userEmail">{{item.userEmail}}</a></dd></div>
+        <div><dt>User ID</dt><dd>{{item.userId}}</dd></div>
+        <div><dt>Submitted</dt><dd>{{item.submittedAt | date:'medium'}}</dd></div>
+        <div *ngIf="item.attemptId"><dt>Quiz</dt><dd>{{item.quizTitle}} (Attempt {{item.attemptId}})</dd></div>
+      </dl>
+
+      <button mat-stroked-button color="primary" type="button"
+              [disabled]="updatingIds.has(item.feedbackId)" (click)="updateStatus(item)">
+        {{updatingIds.has(item.feedbackId) ? 'Saving...' : (item.status === 'REVIEWED' ? 'Reopen' : 'Mark reviewed')}}
+      </button>
+    </mat-card-content>
+  </mat-card>
+</main>

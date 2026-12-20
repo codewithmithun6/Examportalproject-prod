@@ -1,0 +1,126 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: block;
+}
+
+mat-toolbar {
+  height: auto;
+  min-height: 64px;
+  gap: 12px;
+  padding: 8px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.example-spacer {
+  flex: 1 1 auto;
+}
+
+.learner-nav,
+.admin-nav,
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.learner-nav,
+.admin-nav {
+  flex-wrap: nowrap;
+}
+
+.admin-toolbar {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.admin-nav {
+  order: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.admin-toolbar::-webkit-scrollbar,
+.admin-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-nav a {
+  flex: 0 0 auto;
+  min-width: max-content;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.active-nav {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.brand-link,
+.admin-nav,
+.auth-actions {
+  flex-shrink: 0;
+}
+
+.admin-toolbar .auth-actions {
+  margin-left: auto;
+}
+
+.user-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  mat-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .learner-nav,
+  .admin-nav {
+    order: 1;
+    flex: 1 0 100%;
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+
+  .learner-nav a,
+  .admin-nav a {
+    flex: 0 0 auto;
+  }
+
+  .auth-actions {
+    margin-left: auto;
+  }
+
+  mat-toolbar.admin-toolbar {
+    flex-wrap: nowrap;
+  }
+
+  .admin-toolbar .admin-nav {
+    order: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    flex-wrap: nowrap;
+  }
+
+  .admin-toolbar .learner-nav,
+  .admin-toolbar .admin-nav {
+    overflow-y: hidden;
+  }
+}

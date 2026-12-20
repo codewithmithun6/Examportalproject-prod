@@ -1,0 +1,30 @@
+<h2 mat-dialog-title id="quiz-details-title">{{data.title}}</h2>
+
+<div mat-dialog-content class="quiz-details">
+    <p class="quiz-category">{{data.category?.title || 'Uncategorized'}}</p>
+    <p class="quiz-description">{{data.description || 'No description provided.'}}</p>
+
+    <dl class="quiz-facts">
+        <div>
+            <dt>Questions</dt>
+            <dd>{{data.numberOfQuestions}}</dd>
+        </div>
+        <div>
+            <dt>Maximum marks</dt>
+            <dd>{{data.maxMarks}}</dd>
+        </div>
+        <div>
+            <dt>Time limit</dt>
+            <dd>{{timeLimitMinutes}} minutes</dd>
+        </div>
+    </dl>
+
+    <p class="quiz-note">There is no negative marking. Read the instructions before starting.</p>
+</div>
+
+<div mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">Close</button>
+    <button mat-raised-button color="primary" type="button" (click)="startQuiz()">
+        Read instructions
+    </button>
+</div>

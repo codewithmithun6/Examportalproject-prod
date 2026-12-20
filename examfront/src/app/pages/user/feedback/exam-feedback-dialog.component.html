@@ -1,0 +1,37 @@
+<h2 mat-dialog-title id="required-exam-feedback-title">Share your exam feedback</h2>
+
+<mat-dialog-content>
+  <p class="feedback-prompt">
+    Before viewing your result for <strong>{{data.quizTitle}}</strong>, please rate your experience and leave a comment.
+    Your feedback helps us improve the exam portal.
+  </p>
+
+  <form #feedbackForm="ngForm" (ngSubmit)="submitFeedback()">
+    <label>
+      Rating
+      <select name="rating" [(ngModel)]="rating" required>
+        <option [ngValue]="null" disabled>Select a rating</option>
+        <option [ngValue]="5">5 - Excellent</option>
+        <option [ngValue]="4">4 - Good</option>
+        <option [ngValue]="3">3 - Okay</option>
+        <option [ngValue]="2">2 - Poor</option>
+        <option [ngValue]="1">1 - Very poor</option>
+      </select>
+    </label>
+
+    <label>
+      What did you think of the exam?
+      <textarea name="message" [(ngModel)]="message" required minlength="10" maxlength="2000"
+                rows="5" placeholder="Share your experience (at least 10 characters)..."></textarea>
+    </label>
+    <p class="character-count">{{message.length}} / 2000 characters</p>
+    <p class="error-message" role="alert" *ngIf="errorMessage">{{errorMessage}}</p>
+
+    <div mat-dialog-actions align="end">
+      <button type="submit" mat-raised-button color="primary"
+              [disabled]="feedbackForm.invalid || submitting">
+        {{submitting ? 'Submitting...' : 'Submit feedback and view result'}}
+      </button>
+    </div>
+  </form>
+</mat-dialog-content>

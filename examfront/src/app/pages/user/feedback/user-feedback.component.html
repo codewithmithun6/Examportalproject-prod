@@ -1,0 +1,64 @@
+<main class="feedback-page">
+  <header class="feedback-header">
+    <p class="eyebrow">Help us improve</p>
+    <h1>Share your feedback</h1>
+    <p>Your feedback is visible to the exam portal administrators.</p>
+  </header>
+
+  <mat-card class="feedback-form-card">
+    <mat-card-content>
+      <form #feedbackForm="ngForm" (ngSubmit)="submitFeedback()">
+        <label>
+          Feedback type
+          <select name="category" [(ngModel)]="form.category" required>
+            <option *ngFor="let item of categories" [ngValue]="item.value">{{item.label}}</option>
+          </select>
+        </label>
+
+        <label>
+          Rating
+          <select name="rating" [(ngModel)]="form.rating" required>
+            <option [ngValue]="5">5 - Excellent</option>
+            <option [ngValue]="4">4 - Good</option>
+            <option [ngValue]="3">3 - Okay</option>
+            <option [ngValue]="2">2 - Poor</option>
+            <option [ngValue]="1">1 - Very poor</option>
+          </select>
+        </label>
+
+        <label>
+          Your message
+          <textarea name="message" [(ngModel)]="form.message" required minlength="10" maxlength="2000"
+                    rows="6" placeholder="Tell us what happened or how we can improve..."></textarea>
+        </label>
+        <p class="character-count">{{form.message.length}} / 2000 characters (minimum 10)</p>
+
+        <button type="submit" mat-raised-button color="primary"
+                [disabled]="feedbackForm.invalid || submitting">
+          {{submitting ? 'Sending...' : 'Send feedback'}}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="submitted-feedback" aria-labelledby="submitted-feedback-title">
+    <h2 id="submitted-feedback-title">Your previous feedback</h2>
+    <p *ngIf="loading">Loading your feedback...</p>
+    <p class="error-message" *ngIf="loadError">Unable to load your feedback. Please refresh and try again.</p>
+    <p *ngIf="!loading && !loadError && feedback.length === 0">You have not submitted feedback yet.</p>
+
+    <mat-card class="feedback-entry" *ngFor="let item of feedback">
+      <mat-card-content>
+        <div class="feedback-entry-header">
+          <strong>{{categoryLabel(item.category)}}</strong>
+          <span>{{item.rating}} / 5</span>
+          <span class="status" [class.reviewed]="item.status === 'REVIEWED'">
+            {{item.status === 'REVIEWED' ? 'Reviewed' : 'New'}}
+          </span>
+        </div>
+        <p class="feedback-message">{{item.message}}</p>
+        <time>{{item.submittedAt | date:'medium'}}</time>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</main>

@@ -1,0 +1,45 @@
+.category-manager {
+  display: grid;
+  gap: 16px;
+}
+
+.category-card {
+  margin-bottom: 4px;
+}
+
+.category-card-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.category-card p {
+  white-space: pre-wrap;
+}
+
+.category-card form {
+  display: grid;
+  gap: 16px;
+}
+
+.category-card label {
+  display: grid;
+  gap: 6px;
+  color: #424242;
+  font-weight: 500;
+}
+
+.category-card input,
+.category-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9e9e9e;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

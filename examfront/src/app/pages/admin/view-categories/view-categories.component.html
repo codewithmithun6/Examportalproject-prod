@@ -1,0 +1,51 @@
+<section class="category-manager">
+  <h1>All Categories</h1>
+  <p *ngIf="loading">Loading categories...</p>
+  <p *ngIf="!loading && loadError">Categories could not be loaded. Refresh and try again.</p>
+  <p *ngIf="!loading && !loadError && categories.length === 0">No categories have been created yet.</p>
+
+  <mat-card class="category-card" *ngFor="let c of categories">
+    <ng-container *ngIf="editingCategoryId !== c.cid || !editCategory; else editForm">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>category</mat-icon>
+        <mat-card-title>{{c.title}}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{c.description}}</p>
+      </mat-card-content>
+      <mat-card-actions class="category-card-actions">
+        <button type="button" (click)="beginEdit(c)" mat-raised-button color="primary">Edit</button>
+        <button type="button" (click)="deleteCategory(c.cid)" mat-raised-button color="warn">Delete</button>
+      </mat-card-actions>
+    </ng-container>
+
+    <ng-template #editForm>
+      <ng-container *ngIf="editCategory as edit">
+        <mat-card-content>
+          <h2>Edit Category</h2>
+          <form #categoryForm="ngForm" (ngSubmit)="saveCategory()">
+            <label>
+              Category title
+              <input name="title" [(ngModel)]="edit.title" required maxlength="100">
+            </label>
+            <label>
+              Description
+              <textarea name="description" [(ngModel)]="edit.description" rows="4" maxlength="5000"></textarea>
+            </label>
+            <div class="category-actions">
+              <button type="submit" mat-raised-button color="primary"
+                      [disabled]="categoryForm.invalid || savingCategory">
+                {{savingCategory ? 'Saving...' : 'Save changes'}}
+              </button>
+              <button type="button" mat-button [disabled]="savingCategory" (click)="cancelEdit()">Cancel</button>
+            </div>
+          </form>
+        </mat-card-content>
+      </ng-container>
+    </ng-template>
+  </mat-card>
+
+  <div class="container text-center mt15">
+    <button routerLink="/admin/add-category" mat-raised-button color="accent">Add New Category</button>
+  </div>
+</section>
