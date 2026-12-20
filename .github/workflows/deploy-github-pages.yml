@@ -1,0 +1,71 @@
+name: Deploy Angular app to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+          cache-dependency-path: examfront/package-lock.json
+
+      - name: Configure API endpoint
+        working-directory: examfront
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const file = "src/environments/environment.prod.ts";
+            const apiUrl = process.env.API_BASE_URL;
+            if (!apiUrl || !/^https:\/\/[^/]+(?:\/.*)?$/.test(apiUrl)) {
+              throw new Error("Set the Actions variable API_BASE_URL to the HTTPS Render service URL.");
+            }
+            fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("__API_BASE_URL__", apiUrl.replace(/\/$/, "")));
+          '
+
+      - name: Install dependencies
+        working-directory: examfront
+        run: npm ci
+
+      - name: Build Angular app
+        working-directory: examfront
+        run: |
+          npx ng build --configuration production --base-href "/${GITHUB_REPOSITORY#*/}/"
+          cp dist/examfront/index.html dist/examfront/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: examfront/dist/examfront
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
